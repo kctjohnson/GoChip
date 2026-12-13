@@ -32,9 +32,13 @@ func main() {
 	p := parser.NewParser(string(file))
 	p.ReadTokens()
 
-	c := compiler.NewCompiler(p.GetTokens())
+	c, err := compiler.NewCompiler(p.GetTokens())
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 	data := c.Compile()
-	err = os.WriteFile(*outputPath, data, 0777)
+	err = os.WriteFile(*outputPath, data, 0o777)
 	if err != nil {
 		panic(err)
 	}

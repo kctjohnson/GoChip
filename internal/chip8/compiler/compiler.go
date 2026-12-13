@@ -12,11 +12,15 @@ type Compiler struct {
 	tokens       []parser.Token
 }
 
-func NewCompiler(tokens []parser.Token) *Compiler {
+func NewCompiler(tokens []parser.Token) (*Compiler, error) {
+	instructions, err := NewInstructionSet(tokens)
+	if err != nil {
+		return nil, err
+	}
 	return &Compiler{
 		tokens:       tokens,
-		Instructions: NewInstructionSet(tokens),
-	}
+		Instructions: instructions,
+	}, nil
 }
 
 type mapKey struct {
@@ -51,7 +55,7 @@ var OpcodeMap = map[mapKey]int{
 	{Type: parser.XOR, Format: CMD_REG_REG}:     0x8003,
 	{Type: parser.SHR, Format: CMD_REG}:         0x8006,
 	{Type: parser.SHL, Format: CMD_REG}:         0x800E,
-	{Type: parser.BRND, Format: CMD_REG}:        0xC000,
+	{Type: parser.BRND, Format: CMD_REG_VAL}:    0xC000,
 	{Type: parser.DRW, Format: CMD_REG_REG_VAL}: 0xD000,
 	{Type: parser.FX29, Format: CMD_REG}:        0xF029,
 	{Type: parser.FX33, Format: CMD_REG}:        0xF033,

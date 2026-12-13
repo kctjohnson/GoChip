@@ -7,13 +7,13 @@ so I wouldn't recommend using this one if you plan on actually playing chip-8 ga
 
 ## Running
 
-The emulator takes in any Chip-8 rom file, either ones you've found, or written and compiled.  
+The emulator takes in any Chip-8 rom file, either ones you've found, or written and compiled.
 
-`go run ./cmd/tui -in FILE_PATH`  
+`go run ./cmd/tui -in FILE_PATH`
 
 ## Keybindings
 
-The left side of the keyboard is mapped to the chip-8 keys.  
+The left side of the keyboard is mapped to the chip-8 keys.
 
 ```
 1 2 3 4
@@ -26,4 +26,4 @@ Z X C V
 
 `p: Pause the game`  
 `n: When paused, step one instruction forward`  
-`?: Switch to debug mode`  
+`?: Switch to debug mode`

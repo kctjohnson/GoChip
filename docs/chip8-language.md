@@ -8,7 +8,8 @@ rom code easier.
 
 ## Example
 
-```CLS
+```
+CLS
 MOV REG[0x0], 0
 ADD REG[0x0], 1
 MOV REG[0x1], REG[0x0]
@@ -21,7 +22,8 @@ JMP 0x204
 
 The format column is how the instruction is formatted.
 
-```CMD
+```
+CMD
 CMD_VAL
 CMD_REG
 CMD_REG_VAL
@@ -64,7 +66,7 @@ All addresses must be provided starting at 0x200.
 | XOR     | Bitwise XOR                                                                       | CMD_REG_REG     | `XOR REG[0xN], REG[0xN]`    |
 | SHR     | Shift right one bit                                                               | CMD_REG         | `SHR REG[0xN]`              |
 | SHL     | Shift left one bit                                                                | CMD_REG         | `SHL REG[0xN]`              |
-| BRND    | Generates a random number, and bitwise ANDs it with the given register            | CMD_REG         | `BRND REG[0xN]`             |
+| BRND    | Stores a random byte ANDed with the given mask in the register                    | CMD_REG_VAL     | `BRND REG[0xN], 0xNN`       |
 | DRW     | Draws the sprite at the I memory pointer at the given register X and Y            | CMD_REG_REG_VAL | `DRW REG[0xN], REG[0xN], N` |
 | FX29    | Sets I to the location of the sprite in the given register                        | CMD_REG         | `FX29 REG[0xN]`             |
 | FX33    | Stores the binary-coded decimal representation of VX (Check Wiki for more info)   | CMD_REG         | `FX33 REG[0xN]`             |

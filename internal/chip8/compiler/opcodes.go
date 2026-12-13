@@ -30,13 +30,15 @@ type InstructionSet struct {
 	Instructions []Instruction
 }
 
-func NewInstructionSet(tokens []parser.Token) *InstructionSet {
+func NewInstructionSet(tokens []parser.Token) (*InstructionSet, error) {
 	is := &InstructionSet{}
-	is.parse(tokens)
-	return is
+	if err := is.parse(tokens); err != nil {
+		return nil, err
+	}
+	return is, nil
 }
 
-func (is *InstructionSet) parse(tokens []parser.Token) {
+func (is *InstructionSet) parse(tokens []parser.Token) error {
 	curOffset := 0x200
 	labels := map[string]int{}
 	is.Instructions = []Instruction{}
@@ -46,13 +48,13 @@ func (is *InstructionSet) parse(tokens []parser.Token) {
 		switch curToken.Type {
 		case parser.ILLEGAL:
 			fmt.Printf("Illegal token found! %#v\n", curToken)
-			return
+			return nil
 		case parser.EOF:
 			is.sanitizeLabels(labels)
-			return
+			return nil
 		case parser.UNKNOWNIDENT:
 			fmt.Printf("Unknown identifier found! %#v\n", curToken)
-			return
+			return nil
 		case parser.LABEL_DEF:
 			labels[curToken.Literal] = curOffset
 			i++
@@ -292,13 +294,25 @@ func (is *InstructionSet) parse(tokens []parser.Token) {
 			curOffset += 0x2
 			i += 4
 		case parser.BRND:
+			if len(tokens)-i < 7 || tokens[i+1].Type != parser.REG ||
+				tokens[i+2].Type != parser.LBRACKET || tokens[i+4].Type != parser.RBRACKET ||
+				tokens[i+5].Type != parser.COMMA {
+				return fmt.Errorf("BRND requires a register and a byte mask (BRND REG[0], 0xFF)")
+			}
+			register, mask := valueToInt(tokens[i+3]), valueToInt(tokens[i+6])
+			if register < 0 || register > 0xF {
+				return fmt.Errorf("BRND register %q must be in the range 0 to 15", tokens[i+3].Literal)
+			}
+			if mask < 0 || mask > 0xFF {
+				return fmt.Errorf("BRND mask %q must be in the range 0 to 255", tokens[i+6].Literal)
+			}
 			is.Instructions = append(is.Instructions, Instruction{
-				Format: CMD_REG,
+				Format: CMD_REG_VAL,
 				Tokens: tokens[i : i+7],
 				Offset: curOffset,
 			})
 			curOffset += 0x2
-			i += 4
+			i += 6
 		case parser.DRW:
 			is.Instructions = append(is.Instructions, Instruction{
 				Format: CMD_REG_REG_VAL,
@@ -339,6 +353,7 @@ func (is *InstructionSet) parse(tokens []parser.Token) {
 			curOffset += 0x2
 		}
 	}
+	return nil
 }
 
 // Goes through and updates any tokens that have label references
